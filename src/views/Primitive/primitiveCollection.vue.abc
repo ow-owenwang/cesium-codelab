@@ -1,0 +1,111 @@
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { Cartesian3, HeadingPitchRoll, Model, PrimitiveCollection, Transforms } from 'cesium'
+import { createViewer } from '@/utils'
+
+/*
+如果你需要加载非常多的模型，可以使用 PrimitiveCollection 来提高性能。Primitive 是用于直接绘制几何图形和模型的原始方法，适用于更大规模的数据。
+
+考虑批量加载和性能优化
+
+如果需要显示大量的 3D 模型，可以使用以下优化方式：
+	•	延迟加载（Lazy Loading）：只在视野范围内加载模型，避免一次性加载所有模型，造成性能压力。
+	•	模型简化（Level of Detail, LOD）：根据相机的视距，加载不同精度的模型（较远的模型使用较低精度）。
+	•	合并模型（StaticModel）：如果多个模型形态相似，可以将它们合并为一个较大的模型，减少模型数量。
+
+
+Entity + Model：适用于较少的 3D 模型，方便管理，但在模型数量较多时性能较低。
+	•	PrimitiveCollection：适用于大规模的 3D 模型集合，能够提高性能。
+	•	性能优化：可使用延迟加载、LOD、合并模型等技术来提高显示性能。
+ */
+
+let viewer
+onMounted(() => {
+  viewer = createViewer('cesiumContainer', {})
+
+  const scene = viewer.scene;
+
+// 创建一个 PrimitiveCollection 用于存储多个模型
+  const primitiveCollection = new PrimitiveCollection();
+  scene.primitives.add(primitiveCollection);
+
+// 假设有多个模型的数据
+  const models = [
+    { lon: 116.3913, lat: 39.9067, url: 'https://example.com/lamp_model.gltf', scale: 10 },
+    { lon: 116.3974, lat: 39.9001, url: 'https://example.com/manhole_cover_model.gltf', scale: 5 },
+    { lon: 116.4100, lat: 39.9100, url: 'https://example.com/tree_model.gltf', scale: 7 },
+    // 更多模型...
+  ];
+
+  models.forEach(modelData => {
+    const modelMatrix = Transforms.headingPitchRollToFixedFrame(
+      Cartesian3.fromDegrees(modelData.lon, modelData.lat),
+      new HeadingPitchRoll(0, 0, 0)
+    );
+
+    const model = new Model({
+      uri: modelData.url,
+      modelMatrix: modelMatrix,
+      scale: modelData.scale
+    });
+
+    primitiveCollection.add(model);
+  });
+
+
+  /*
+  加载大规模模型数据的示例：
+
+假设你有一个包含多个模型的数组，并希望根据相机的视距加载和卸载这些模型：
+   */
+
+  const models = [
+    { lon: 116.3913, lat: 39.9067, url: 'https://example.com/lamp_model.gltf', scale: 10 },
+    { lon: 116.3974, lat: 39.9001, url: 'https://example.com/manhole_cover_model.gltf', scale: 5 },
+    { lon: 116.4100, lat: 39.9100, url: 'https://example.com/tree_model.gltf', scale: 7 },
+  ];
+
+  const modelsInView = [];  // 存储当前视野内的模型
+
+  function updateModelVisibility() {
+    const cameraPosition = viewer.camera.positionWC;
+
+    models.forEach(modelData => {
+      const modelPosition = Cartesian3.fromDegrees(modelData.lon, modelData.lat);
+      const distance = Cartesian3.distance(cameraPosition, modelPosition);
+
+      // 根据相机与模型的距离来决定是否加载或卸载模型
+      if (distance < 5000) {  // 假设视距小于5000米时加载模型
+        if (!modelsInView.includes(modelData)) {
+          modelsInView.push(modelData);
+          viewer.entities.add({
+            position: modelPosition,
+            model: {
+              uri: modelData.url,
+              scale: modelData.scale
+            }
+          });
+        }
+      } else {
+        // 超出视距时，可以移除模型
+        const index = modelsInView.indexOf(modelData);
+        if (index !== -1) {
+          modelsInView.splice(index, 1);
+          // 移除模型的逻辑，例如通过 `viewer.entities.remove()` 或 `primitiveCollection.remove()`
+        }
+      }
+    });
+  }
+
+// 定时更新视野内的模型
+  setInterval(updateModelVisibility, 1000);
+})
+</script>
+
+<template>
+  <div id="cesiumContainer"></div>
+</template>
+
+<style scoped>
+
+</style>

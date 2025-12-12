@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Cesium Draw Example</title>
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.120/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.120/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <style>
+      html, body, #cesiumContainer {
+          width: 100%;
+          height: 100%;
+          margin: 0;
+          padding: 0;
+      }
+  </style>
+</head>
+<body>
+<div id="cesiumContainer"></div>
+<script>
+  // Initialize Cesium viewer
+  const viewer = new Cesium.Viewer('cesiumContainer', {
+    terrain: Cesium.Terrain.fromWorldTerrain()
+  })
+
+  // -------------------------------
+  // DrawManager Implementation
+  // -------------------------------
+
+
+  // -------------------------------
+  // Usage Example
+  // -------------------------------
+  const draw = new DrawManager(viewer)
+
+  // Example: Draw a polygon
+  draw.drawPolygon((positions) => {
+    console.log('Polygon finished with positions:', positions)
+  })
+
+  // Example: switch to polyline drawing after 10s
+  setTimeout(() => {
+    draw.drawPolyline((positions) => {
+      console.log('Polyline finished with positions:', positions)
+    })
+  }, 10000)
+</script>
+</body>
+</html>
