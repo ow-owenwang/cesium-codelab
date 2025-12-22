@@ -1,6 +1,7 @@
 <script setup lang="ts">
 var buildingHighlight1, buildingHighlight2
-function addBoxClassificationPrimitive () {
+
+function addBoxClassificationPrimitive() {
   let length = 39.0, width = 18.0, height = 4.0, baseHeight = -14.5 //楼的长宽高和基地高
   let center = { //楼中心点位置
         x: -2025016.752089428,
@@ -28,9 +29,11 @@ function addBoxClassificationPrimitive () {
                 color: ColorGeometryInstanceAttribute.fromColor(
                     new Color(1.0, 0.0, 0.0, 0.5)设置高亮颜色
             ),
-            show: new ShowGeometryInstanceAttribute(true),设置初始化后是否显示
+            show: new ShowGeometryInstanceAttribute(true), 设置初始化后是否显示
           },
-          id: "BoxClassificationPrimitive1",
+          id
+:
+  "BoxClassificationPrimitive1",
 }),
   classificationType: ClassificationType.CESIUM_3D_TILE,//只绘制在3dtiles上
 })
@@ -53,7 +56,7 @@ function addBoxClassificationPrimitive () {
             color: ColorGeometryInstanceAttribute.fromColor(
                 new Color(0.0, 1.0, 0.0, 0.5)
             ),
-            show: new ShowGeometryInstanceAttribute(true),设置初始化后是否显示
+            show: new ShowGeometryInstanceAttribute(true), 设置初始化后是否显示
           },
           id: "BoxClassificationPrimitive2",
         }),

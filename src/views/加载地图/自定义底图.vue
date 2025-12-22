@@ -73,7 +73,7 @@ onMounted(async () => {
       })
   );
 
-  layer.alpha = 0.5
+  layer.alpha = 1
 
   console.log(layer)
 
